@@ -3,7 +3,6 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { useAuth } from "../../hooks/useAuth";
 import { useProductReviews } from "../../hooks/useProductReviews";
-import ReviewSummary from "../../components/reviews/ReviewSummary";
 import ReviewStars from "../../components/reviews/ReviewStars";
 import ReviewForm from "../../components/reviews/ReviewForm";
 import CatalogueLoadingState from "../../components/catalogue/CatalogueLoadingState";
