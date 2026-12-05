@@ -1,9 +1,9 @@
-import { jsonResponse } from "../../server/lib/requireAdmin";
-import { requireStaffPermission } from "../../server/lib/staffPermissions";
-import { parseInventoryAdjustment } from "../../server/lib/operationsValidation";
+import { adaptFetchHandler } from "../../server/lib/apiHandlerAdapter.js";
+import { jsonResponse } from "../../server/lib/requireAdmin.js";
+import { requireStaffPermission } from "../../server/lib/staffPermissions.js";
+import { parseInventoryAdjustment } from "../../server/lib/operationsValidation.js";
 
-export default {
-  async fetch(request: Request) {
+async function fetchHandler(request: Request) {
     const auth = await requireStaffPermission(request, "inventory", request.method === "POST" ? "manage" : "view");
     if ("response" in auth) return auth.response;
     if (request.method === "GET") {
@@ -28,5 +28,6 @@ export default {
       return jsonResponse({ data });
     }
     return jsonResponse({ error: "Method not allowed." }, 405);
-  },
-};
+}
+
+export default adaptFetchHandler(fetchHandler);

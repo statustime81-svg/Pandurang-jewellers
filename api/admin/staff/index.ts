@@ -1,8 +1,8 @@
-import { jsonResponse, requireAdmin } from "../../../server/lib/requireAdmin";
-import { parseModuleGrants, validEmail } from "../../../server/lib/staffValidation";
+import { adaptFetchHandler } from "../../../server/lib/apiHandlerAdapter.js";
+import { jsonResponse, requireAdmin } from "../../../server/lib/requireAdmin.js";
+import { parseModuleGrants, validEmail } from "../../../server/lib/staffValidation.js";
 
-export default {
-  async fetch(request: Request) {
+async function fetchHandler(request: Request) {
     const admin = await requireAdmin(request);
     if ("response" in admin) return admin.response;
     if (request.method === "GET") {
@@ -33,5 +33,6 @@ export default {
     if (grantError) return jsonResponse({ error: "Invite was sent, but permissions could not be saved: " + grantError.message }, 500);
     await admin.client.from("audit_logs").insert({ actor_id: admin.userId, action: "staff.invited", entity_type: "staff", entity_id: userId });
     return jsonResponse({ data: { user_id: userId, email, full_name: fullName, is_active: true, permissions } }, 201);
-  },
-};
+}
+
+export default adaptFetchHandler(fetchHandler);

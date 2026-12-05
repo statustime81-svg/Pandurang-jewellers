@@ -1,9 +1,9 @@
-import { serverSupabase } from "../../../server/lib/supabaseAdmin";
-import { jsonResponse } from "../../../server/lib/requireAdmin";
-import { isPublicSlug,toPublicContentPage } from "../../../server/lib/publicContentPage";
+import { adaptFetchHandler } from "../../../server/lib/apiHandlerAdapter.js";
+import { serverSupabase } from "../../../server/lib/supabaseAdmin.js";
+import { jsonResponse } from "../../../server/lib/requireAdmin.js";
+import { isPublicSlug,toPublicContentPage } from "../../../server/lib/publicContentPage.js";
 
-export default {
-  async fetch(request:Request){
+async function fetchHandler(request: Request) {
     if(request.method!=="GET")return jsonResponse({error:"Method not allowed."},405);
     const slug=decodeURIComponent(new URL(request.url).pathname.split("/").filter(Boolean).at(-1)??"");
     if(!isPublicSlug(slug))return jsonResponse({error:"Page not found."},404);
@@ -12,5 +12,6 @@ export default {
     if(error)return jsonResponse({error:"Public content could not be loaded."},500);
     if(!data)return jsonResponse({error:"Page not found."},404);
     return Response.json({data:toPublicContentPage(data)},{headers:{"Cache-Control":"public, s-maxage=300, stale-while-revalidate=3600"}});
-  },
-};
+}
+
+export default adaptFetchHandler(fetchHandler);

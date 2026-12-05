@@ -1,12 +1,13 @@
 import { createClient } from "@supabase/supabase-js";
-import { serverSupabase } from "./supabaseAdmin";
-import { jsonResponse } from "./requireAdmin";
+import { serverSupabase } from "./supabaseAdmin.js";
+import { jsonResponse } from "./requireAdmin.js";
 
 export async function authenticateStaffRequest(request: Request) {
   if (!serverSupabase) return { response: jsonResponse({ error: "Server Supabase environment variables are missing." }, 500) };
   const token = request.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
   if (!token) return { response: jsonResponse({ error: "Sign in is required." }, 401) };
-  const url = process.env.SUPABASE_URL, anonKey = process.env.VITE_SUPABASE_ANON_KEY;
+  const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+  const anonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
   if (!url || !anonKey) return { response: jsonResponse({ error: "Supabase URL or anon key is missing on the server." }, 500) };
   const auth = createClient(url, anonKey, { auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false } });
   const { data, error } = await auth.auth.getUser(token);

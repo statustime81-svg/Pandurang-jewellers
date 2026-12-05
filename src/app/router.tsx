@@ -49,6 +49,7 @@ import StaffHomePage from "../features/staff/StaffHomePage";
 import StaffOrdersPage from "../features/staff/StaffOrdersPage";
 import StaffInventoryPage from "../features/staff/StaffInventoryPage";
 import StaffModuleGuard from "./route-guards/StaffModuleGuard";
+import CustomerAccountGuard from "../features/auth/CustomerAccountGuard";
 
 import SEOManager from "../features/seo/SEOManager";
 import DynamicContentPage from "../features/content/DynamicContentPage";
@@ -86,7 +87,9 @@ export const router = createBrowserRouter([
         path: "/admin",
         element: <AdminLayout />,
         children: [
-          { index: true, element: <Navigate to="/admin/dashboard" replace /> },
+          // Opening /admin directly should always land on the admin sign-in
+          // screen. AdminLoginPage forwards an already signed-in admin onward.
+          { index: true, element: <Navigate to="/admin/login" replace /> },
           { path: "dashboard", element: <DashboardPage /> },
           { path: "products", element: <ProductsPage /> },
           { path: "categories", element: <CategoriesPage /> },
@@ -162,14 +165,16 @@ export const router = createBrowserRouter([
           { path: "auth/sign-in", element: <LoginPage /> },
           { path: "auth/sign-up", element: <RegisterPage /> },
           { path: "auth/forgot-password", element: <LoginPage /> },
-          { path: "account", element: <AccountPage /> },
-          { path: "account/orders", element: <AccountOrdersPage /> },
           {
-            path: "account/orders/:orderId",
-            element: <AccountOrderDetailsPage />,
+            element: <CustomerAccountGuard />,
+            children: [
+              { path: "account", element: <AccountPage /> },
+              { path: "account/orders", element: <AccountOrdersPage /> },
+              { path: "account/orders/:orderId", element: <AccountOrderDetailsPage /> },
+              { path: "account/addresses", element: <AccountAddressesPage /> },
+              { path: "account/wishlist", element: <WishlistPage /> },
+            ],
           },
-          { path: "account/addresses", element: <AccountAddressesPage /> },
-          { path: "account/wishlist", element: <WishlistPage /> },
           { path: "*", element: <InfoPage title="Page not found" /> },
         ],
       },

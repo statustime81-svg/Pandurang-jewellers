@@ -10,7 +10,7 @@ export type CustomerProfile = {
   is_active: boolean;
 };
 
-type AuthResult = { error: string | null; needsEmailConfirmation?: boolean };
+type AuthResult = { error: string | null; needsEmailConfirmation?: boolean; role?: CustomerProfile["role"]; isActive?: boolean };
 
 type AuthValue = {
   user: User | null;
@@ -76,8 +76,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     configured: isSupabaseConfigured,
     async signIn(email, password) {
       if (!supabase) return { error: "Supabase setup is missing. Add the project URL and anon key to .env.local." };
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      return { error: error?.message ?? null };
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) return { error: error.message };
+      const { data: accountProfile, error: profileError } = await supabase
+        .from("profiles")
+        .select("role, is_active")
+        .eq("id", data.user.id)
+        .maybeSingle();
+      if (profileError || !accountProfile) {
+        await supabase.auth.signOut();
+        return { error: profileError?.message ?? "Account profile is missing. Please contact the store administrator." };
+      }
+      if (!accountProfile.is_active) {
+        await supabase.auth.signOut();
+        return { error: "This account is inactive. Please contact the store administrator." };
+      }
+      return { error: null, role: accountProfile.role as CustomerProfile["role"], isActive: accountProfile.is_active };
     },
     async signUp(details) {
       if (!supabase) return { error: "Supabase setup is missing. Add the project URL and anon key to .env.local." };

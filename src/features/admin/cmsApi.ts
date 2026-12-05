@@ -19,7 +19,7 @@ async function request<T>(resource: CmsResource, method = "GET", body?: unknown,
       ? { data: result.data ?? null, error: null }
       : { data: null, error: result.error ?? "CMS request failed." };
   } catch {
-    return { data: null as T | null, error: "Could not reach the CMS API. Use Vercel Dev locally." };
+    return { data: null as T | null, error: "Could not reach the local Node API. Check the Vite terminal and .env.local settings." };
   }
 }
 

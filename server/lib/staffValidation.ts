@@ -1,4 +1,4 @@
-import { STAFF_MODULES } from "./staffPermissions";
+import { STAFF_MODULES } from "./staffPermissions.js";
 
 export type ModuleGrant = { module: string; can_view: boolean; can_manage: boolean };
 export function parseModuleGrants(value: unknown): ModuleGrant[] | string {

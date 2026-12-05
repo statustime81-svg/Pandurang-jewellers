@@ -1,4 +1,4 @@
-import type { MakingChargeType, PricingInput } from "./pricingMath";
+import type { MakingChargeType, PricingInput } from "./pricingMath.js";
 
 export function parsePricingInput(body: Record<string, unknown>): PricingInput | string {
   const weightGrams = Number(body.weight_grams);

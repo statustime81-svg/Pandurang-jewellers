@@ -10,7 +10,7 @@ async function request<T>(url: string, method = "GET", body?: unknown) {
     const response = await fetch(url, { method, headers: { Authorization: "Bearer " + token, ...(body ? { "Content-Type": "application/json" } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
     const result = await response.json() as { data?: T; error?: string };
     return response.ok ? { data: result.data ?? null, error: null } : { data: null, error: result.error ?? "Staff request failed." };
-  } catch { return { data: null, error: "Could not reach the staff API. Use Vercel Dev locally." }; }
+  } catch { return { data: null, error: "Could not reach the local Node API. Check the Vite terminal and .env.local settings." }; }
 }
 
 export const listStaff = () => request<StaffAccount[]>("/api/admin/staff");

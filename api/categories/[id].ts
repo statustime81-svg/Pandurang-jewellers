@@ -1,9 +1,9 @@
-import { jsonResponse, requireAdmin } from "../../server/lib/requireAdmin";
+import { adaptFetchHandler } from "../../server/lib/apiHandlerAdapter.js";
+import { jsonResponse, requireAdmin } from "../../server/lib/requireAdmin.js";
 
 const fields = ["name", "slug", "description", "image_url", "parent_id", "sort_order", "seo_title", "seo_description", "is_active"];
 
-export default {
-  async fetch(request: Request) {
+async function fetchHandler(request: Request) {
     const auth = await requireAdmin(request);
     if ("response" in auth) return auth.response;
 
@@ -46,5 +46,6 @@ export default {
     }
 
     return jsonResponse({ error: "Method not allowed." }, 405);
-  },
-};
+}
+
+export default adaptFetchHandler(fetchHandler);

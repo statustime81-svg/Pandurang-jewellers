@@ -1,8 +1,8 @@
-import { jsonResponse, requireAdmin } from "../../../server/lib/requireAdmin";
-import { calculateJewelleryPrice } from "../../../server/lib/pricingMath";
+import { adaptFetchHandler } from "../../../server/lib/apiHandlerAdapter.js";
+import { jsonResponse, requireAdmin } from "../../../server/lib/requireAdmin.js";
+import { calculateJewelleryPrice } from "../../../server/lib/pricingMath.js";
 
-export default {
-  async fetch(request: Request) {
+async function fetchHandler(request: Request) {
     if (request.method !== "POST") return jsonResponse({ error: "Method not allowed." }, 405);
     const auth = await requireAdmin(request);
     if ("response" in auth) return auth.response;
@@ -17,5 +17,6 @@ export default {
       return { id: row.id, name: row.name, sku: row.sku, oldPrice: Number(row.price), ...result };
     });
     return jsonResponse({ data: preview, count: preview.length, note: "Preview only. Existing prices will not change unless an admin saves a product price." });
-  },
-};
+}
+
+export default adaptFetchHandler(fetchHandler);

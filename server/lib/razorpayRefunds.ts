@@ -1,4 +1,4 @@
-import { razorpayConfig } from "./razorpayCheckout";
+import { razorpayConfig } from "./razorpayCheckout.js";
 export class RazorpayRefundError extends Error { definite=true; }
 export async function createRazorpayRefund(input:{paymentId:string;amountPaise:number;reason:string;localRefundId:string}){
  const {keyId,keySecret}=razorpayConfig();

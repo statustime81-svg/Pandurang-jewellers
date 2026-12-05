@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Product } from "../../types/product";
 
-const fallbackImage = "/images/pandurang-collection-editorial.png";
+const fallbackImage = "/images/pandurang-collection-editorial.webp";
 
 export default function ProductGallery({ product }: { product: Product }) {
   const images = [...new Set([product.image, ...(product.gallery ?? [])].filter(Boolean))];

@@ -39,7 +39,7 @@ type HeroSlide = {
 const fallbackSlides: HeroSlide[] = [
   {
     id: "pandurang-emerald-edit",
-    desktop_image_url: "/images/pandurang-slide-02-emerald.png",
+    desktop_image_url: "/images/pandurang-slide-02-emerald.webp",
     mobile_image_url: null,
     eyebrow: "PANDURANG JEWELLERS",
     headline: "Pandurang Jewellers",
@@ -50,7 +50,7 @@ const fallbackSlides: HeroSlide[] = [
   },
   {
     id: "pandurang-blush-edit",
-    desktop_image_url: "/images/pandurang-slide-03-blush.png",
+    desktop_image_url: "/images/pandurang-slide-03-blush.webp",
     mobile_image_url: null,
     eyebrow: "MADE FOR YOUR MOMENTS",
     headline: "A touch of gold",
@@ -61,7 +61,7 @@ const fallbackSlides: HeroSlide[] = [
   },
   {
     id: "pandurang-bridal-legacy",
-    desktop_image_url: "/images/pandurang-jewellers-hero.png",
+    desktop_image_url: "/images/pandurang-jewellers-hero.webp",
     mobile_image_url: null,
     eyebrow: "THE PANDURANG BRIDAL EDIT",
     headline: "A legacy in gold",
@@ -72,7 +72,7 @@ const fallbackSlides: HeroSlide[] = [
   },
   {
     id: "pandurang-silver-payal",
-    desktop_image_url: "/images/pandurang-silver-payal.png",
+    desktop_image_url: "/images/pandurang-silver-payal.webp",
     mobile_image_url: null,
     eyebrow: "THE SILVER EDIT",
     headline: "A little silver",
@@ -83,7 +83,7 @@ const fallbackSlides: HeroSlide[] = [
   },
   {
     id: "pandurang-signature-ring",
-    desktop_image_url: "/images/pandurang-ring-banner.png",
+    desktop_image_url: "/images/pandurang-ring-banner.webp",
     mobile_image_url: null,
     eyebrow: "FOR YOUR FOREVER MOMENT",
     headline: "A promise in every sparkle",
@@ -532,7 +532,7 @@ export default function HomePage() {
             <span className="absolute bottom-3 left-3 bg-[#fbf8f3]/95 px-3 py-2 text-[7px] font-medium uppercase tracking-[0.14em] text-[#302d29] sm:bottom-4 sm:left-4 sm:text-[8px]">Made with care</span>
           </div>
           <div className="pj-promise-detail-image absolute bottom-[11%] right-[2%] z-[2] w-[35%] overflow-hidden border-[4px] border-[#fbf8f3] bg-[#eee3d4] shadow-[0_14px_32px_rgba(57,39,27,0.18)] sm:right-[3%] sm:border-[5px]">
-            <img alt="Pandurang artisan carefully setting a gold jewellery detail" className="aspect-[0.72] w-full object-cover" loading="lazy" src="/images/pandurang-artisan-craft-detail.png" />
+            <img alt="Pandurang artisan carefully setting a gold jewellery detail" className="aspect-[0.72] w-full object-cover" loading="lazy" src="/images/pandurang-artisan-craft-detail.webp" />
           </div>
           <div className="pj-promise-seal absolute bottom-[2%] right-[20%] z-[3] grid h-[74px] w-[74px] place-items-center rounded-full border border-[#b9915b] bg-[#fbf8f3] p-1.5 text-center shadow-[0_8px_20px_rgba(57,39,27,0.16)] sm:bottom-[1%] sm:right-[21%] sm:h-[92px] sm:w-[92px] sm:p-2">
             <span className="grid h-full w-full place-items-center rounded-full border border-[#b9915b]/50 px-1">
@@ -629,7 +629,7 @@ export default function HomePage() {
                 alt="A diamond ring from the Pandurang Jewellers collection"
                 className="absolute inset-0 h-full w-full object-cover object-[72%_center] transition-transform duration-700 ease-out group-hover:scale-[1.035]"
                 loading="lazy"
-                src="/images/pandurang-ring-banner.png"
+                src="/images/pandurang-ring-banner.webp"
               />
               <span aria-hidden="true" className="pj-faq-visual-frame" />
               <figcaption className="pj-faq-visual-caption">
@@ -714,7 +714,7 @@ export default function HomePage() {
               alt="Bridal jewellery from the Pandurang Jewellers collection"
               className="absolute inset-0 -z-10 h-full w-full object-cover object-[62%_42%] sm:object-center"
               loading="lazy"
-              src="/images/pandurang-jewellers-hero.png"
+              src="/images/pandurang-jewellers-hero.webp"
             />
             <span aria-hidden="true" className="absolute inset-0 -z-[5] bg-gradient-to-r from-[#1b120e]/90 via-[#1b120e]/72 to-[#1b120e]/5" />
             <div className="relative z-10 flex min-h-[310px] w-full max-w-[900px] flex-col items-start justify-center px-6 py-8 sm:min-h-[340px] sm:px-12 sm:py-10 lg:px-16">

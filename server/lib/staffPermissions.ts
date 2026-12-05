@@ -1,5 +1,5 @@
-import { jsonResponse } from "./requireAdmin";
-import { authenticateStaffRequest } from "./staffAuth";
+import { jsonResponse } from "./requireAdmin.js";
+import { authenticateStaffRequest } from "./staffAuth.js";
 
 export const STAFF_MODULES = ["orders","inventory","products","categories","pricing","reviews","cms","customers","coupons","refunds","media"] as const;
 export type StaffModule = typeof STAFF_MODULES[number];

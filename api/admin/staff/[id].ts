@@ -1,8 +1,8 @@
-import { jsonResponse, requireAdmin } from "../../../server/lib/requireAdmin";
-import { parseModuleGrants } from "../../../server/lib/staffValidation";
+import { adaptFetchHandler } from "../../../server/lib/apiHandlerAdapter.js";
+import { jsonResponse, requireAdmin } from "../../../server/lib/requireAdmin.js";
+import { parseModuleGrants } from "../../../server/lib/staffValidation.js";
 
-export default {
-  async fetch(request: Request) {
+async function fetchHandler(request: Request) {
     const admin = await requireAdmin(request);
     if ("response" in admin) return admin.response;
     if (request.method !== "PATCH") return jsonResponse({ error: "Method not allowed." }, 405);
@@ -31,5 +31,6 @@ export default {
     }
     await admin.client.from("audit_logs").insert({ actor_id: admin.userId, action: "staff.access_updated", entity_type: "staff", entity_id: id });
     return jsonResponse({ data: { user_id: id, updated: true } });
-  },
-};
+}
+
+export default adaptFetchHandler(fetchHandler);

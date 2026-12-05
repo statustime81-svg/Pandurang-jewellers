@@ -192,7 +192,7 @@ export default function AboutPage() {
 
           <figure className="about-owner" data-reveal="right">
             <img
-              src="/images/about/store-owner-hd.png"
+              src="/images/about/store-owner-hd.webp"
               alt="Pandurang Jewellers proprietor at the Hangal showroom"
               loading="eager"
             />

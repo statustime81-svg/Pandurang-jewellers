@@ -27,7 +27,7 @@ async function request<T>(path: string, method = "GET", body?: unknown) {
       ? { data: result.data ?? null, error: null }
       : { data: null, error: result.error ?? "Inventory request failed." };
   } catch {
-    return { data: null as T | null, error: "Could not reach the inventory API. Use Vercel Dev locally." };
+    return { data: null as T | null, error: "Could not reach the local Node API. Check the Vite terminal and .env.local settings." };
   }
 }
 

@@ -19,8 +19,8 @@ export async function requireAdmin(request: Request) {
     return { response: jsonResponse({ error: "Sign in is required." }, 401) };
   }
 
-  const supabaseUrl = process.env.SUPABASE_URL;
-  const anonKey = process.env.VITE_SUPABASE_ANON_KEY;
+  const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+  const anonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
   if (!supabaseUrl || !anonKey) {
     return { response: jsonResponse({ error: "Supabase URL or anon key is missing on the server." }, 500) };
   }

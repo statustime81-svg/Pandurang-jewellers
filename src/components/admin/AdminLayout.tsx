@@ -7,32 +7,28 @@ export default function AdminLayout() {
   const { user, profile, loading } = useAuth();
   const location = useLocation();
 
-  if (loading || (user && !profile)) {
-    return <main className="flex min-h-screen items-center justify-center bg-[#f7f6f2] text-sm text-[#777168]">Checking administrator access...</main>;
+  if (loading) {
+    return <main className="flex min-h-screen items-center justify-center bg-[#fbf9f5] text-sm text-[#777168]"><div className="flex flex-col items-center gap-4"><span className="h-10 w-10 animate-pulse rounded-full border border-[#b9915b] bg-[#f3eee5]"/><span>Checking administrator access…</span></div></main>;
   }
 
   if (!user) {
-    return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />;
+    return <Navigate to="/admin/login" replace state={{ from: location.pathname === "/admin" ? "/admin/dashboard" : location.pathname }} />;
   }
 
-  if (!profile?.is_active || profile.role !== "admin") {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-[#f7f6f2] p-6">
-        <section className="max-w-md border border-[#e7e2d9] bg-white p-8 text-center">
-          <h1 className="pj-display text-3xl">Admin access required</h1>
-          <p className="mt-3 text-sm leading-6 text-[#777168]">This account does not have the administrator role. Ask the store owner to grant access.</p>
-          <a href="/" className="mt-6 inline-block border-b border-[#b9915b] pb-1 text-xs">RETURN TO STORE</a>
-        </section>
-      </main>
-    );
+  if (!profile) {
+    return <main className="flex min-h-screen items-center justify-center bg-[#fbf9f5] text-sm text-[#777168]"><div className="flex flex-col items-center gap-4"><span className="h-10 w-10 animate-pulse rounded-full border border-[#b9915b] bg-[#f3eee5]"/><span>Checking administrator access…</span></div></main>;
   }
+
+  if (profile.role === "customer") return <Navigate to="/account" replace />;
+  if (profile.role === "staff") return <Navigate to="/staff" replace />;
+  if (!profile.is_active || profile.role !== "admin") return <Navigate to="/admin/login" replace />;
 
   return (
-    <div className="min-h-screen bg-[#f7f6f2] lg:flex">
+    <div className="min-h-screen bg-[#fbf9f5] text-[#302d29] lg:flex">
       <AdminSidebar />
       <div className="min-w-0 flex-1">
         <AdminHeader />
-        <div className="p-5 sm:p-8"><Outlet /></div>
+        <div className="mx-auto w-full max-w-[1720px] p-4 sm:p-7 xl:p-9"><Outlet /></div>
       </div>
     </div>
   );

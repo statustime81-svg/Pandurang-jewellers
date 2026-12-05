@@ -1,10 +1,10 @@
-import { jsonResponse, requireAdmin } from "../../server/lib/requireAdmin";
-import { allowedImageType, allowedMediaFolder, MAX_MEDIA_BYTES, safeMediaPath } from "../../server/lib/mediaValidation";
+import { adaptFetchHandler } from "../../server/lib/apiHandlerAdapter.js";
+import { jsonResponse, requireAdmin } from "../../server/lib/requireAdmin.js";
+import { allowedImageType, allowedMediaFolder, MAX_MEDIA_BYTES, safeMediaPath } from "../../server/lib/mediaValidation.js";
 
 const BUCKET = "pandurang-media";
 
-export default {
-  async fetch(request: Request) {
+async function fetchHandler(request: Request) {
     const auth = await requireAdmin(request);
     if ("response" in auth) return auth.response;
 
@@ -75,5 +75,6 @@ export default {
     }
 
     return jsonResponse({ error: "Method not allowed." }, 405);
-  },
-};
+}
+
+export default adaptFetchHandler(fetchHandler);

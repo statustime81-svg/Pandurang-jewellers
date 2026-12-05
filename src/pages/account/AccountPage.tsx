@@ -125,7 +125,7 @@ export default function AccountPage() {
     <main className="pj-container min-h-[60vh] py-6 sm:py-8 lg:py-10">
       <Reveal>
         <section className="group relative isolate min-h-[154px] overflow-hidden bg-[#4b111d] px-6 py-7 text-white shadow-[0_18px_48px_rgba(73,19,30,0.12)] sm:min-h-[174px] sm:px-10 sm:py-8 lg:min-h-[184px] lg:px-14">
-          <img src="/images/account-member-banner.png" alt="" aria-hidden="true" className="absolute inset-0 -z-20 h-full w-full object-cover object-center transition-transform duration-1000 group-hover:scale-[1.035] motion-reduce:transition-none" />
+          <img src="/images/account-member-banner.webp" alt="" aria-hidden="true" className="absolute inset-0 -z-20 h-full w-full object-cover object-center transition-transform duration-1000 group-hover:scale-[1.035] motion-reduce:transition-none" />
           <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#4b111d]/20 via-[#4b111d]/5 to-transparent" />
           <div className="relative max-w-[62%] sm:max-w-[56%]">
             <p className="flex items-center gap-2 text-[9px] font-medium tracking-[0.28em] text-[#e0c98d] sm:text-[10px]">

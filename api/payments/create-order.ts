@@ -1,8 +1,8 @@
-import type { VercelRequest, VercelResponse } from "@vercel/node";
+import type { NodeApiRequest, NodeApiResponse } from "../../server/lib/apiTypes.js";
 import { serverSupabase } from "../../server/lib/supabaseAdmin.js";
 import { createProviderOrder, razorpayConfig, sendJson } from "../../server/lib/razorpayCheckout.js";
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: NodeApiRequest, res: NodeApiResponse) {
   if (req.method !== "POST") return sendJson(res, 405, { error: "Method not allowed." });
   if (!serverSupabase) return sendJson(res, 503, { error: "Checkout service is not configured." });
   try {
@@ -15,13 +15,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const customer = body.customer ?? {};
     const address = body.address ?? {};
     const items = body.items;
+    const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
     const idempotencyKey = String(body.idempotencyKey ?? "");
     const couponCode = String(body.couponCode ?? "").trim().toUpperCase() || null;
     if (couponCode && !/^[A-Z0-9_-]{3,32}$/.test(couponCode)) return sendJson(res, 400, { error: "Coupon code format is invalid." });
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(customer.email ?? ""))) return sendJson(res, 400, { error: "Enter a valid email address." });
     if (String(customer.name ?? "").trim().length < 2 || String(customer.phone ?? "").replace(/\D/g, "").length < 10) return sendJson(res, 400, { error: "Enter your name and a valid phone number." });
     if (!address || !String(address.address_line1 ?? "").trim() || !String(address.city ?? "").trim() || !String(address.state ?? "").trim() || !/^\d{6}$/.test(String(address.pincode ?? ""))) return sendJson(res, 400, { error: "Complete the shipping address and six-digit PIN code." });
-    if (!Array.isArray(items) || items.length < 1 || items.length > 20 || items.some((item: any) => !item || typeof item.productId !== "string" || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 10)) return sendJson(res, 400, { error: "Cart items are invalid." });
+    if (!Array.isArray(items) || items.length < 1 || items.length > 20 || items.some((item: any) => !item || typeof item.productId !== "string" || !uuidPattern.test(item.productId) || (item.variantId && !uuidPattern.test(item.variantId)) || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 10)) return sendJson(res, 400, { error: "One or more cart items are samples or outdated. Refresh the catalogue, remove those items, and add the live products again." });
     if (!/^[a-zA-Z0-9_-]{12,100}$/.test(idempotencyKey)) return sendJson(res, 400, { error: "Refresh checkout and try again." });
     const { error: expireError } = await serverSupabase.rpc("checkout_release_expired_reservations");
     if (expireError) throw new Error("Checkout reservation service is unavailable.");

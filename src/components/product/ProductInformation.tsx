@@ -19,7 +19,7 @@ export default function ProductInformation({ product }: { product: Product }) {
   const price = product.price.toLocaleString("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 
   function handleAddToCart() {
-    if (!product.inStock || (product.sizeOptions.length > 0 && !selectedSize)) return;
+    if (product.isDemo || !product.inStock || (product.sizeOptions.length > 0 && !selectedSize)) return;
     addItem(product, quantity);
     setAdded(true);
     window.setTimeout(() => setAdded(false), 2200);
@@ -34,7 +34,7 @@ export default function ProductInformation({ product }: { product: Product }) {
   }
 
   function handleOrderNow() {
-    if (!product.inStock || (product.sizeOptions.length > 0 && !selectedSize)) return;
+    if (product.isDemo || !product.inStock || (product.sizeOptions.length > 0 && !selectedSize)) return;
     if (!user) {
       setShowLoginPrompt(true);
       return;
@@ -79,11 +79,11 @@ export default function ProductInformation({ product }: { product: Product }) {
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-2">
-        <button className="group flex min-h-10 w-full items-center justify-center gap-1.5 bg-[#541820] px-2 py-2.5 text-[8px] font-medium tracking-[0.12em] text-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#6a2b30] hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 sm:gap-2 sm:px-3 sm:text-[9px]" disabled={!product.inStock} onClick={handleAddToCart} type="button">
+        <button className="group flex min-h-10 w-full items-center justify-center gap-1.5 bg-[#541820] px-2 py-2.5 text-[8px] font-medium tracking-[0.12em] text-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#6a2b30] hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 sm:gap-2 sm:px-3 sm:text-[9px]" disabled={!product.inStock || product.isDemo} onClick={handleAddToCart} type="button">
           {added ? <Check size={14} /> : <ShoppingBag size={14} />}
-          {added ? "ADDED TO BAG" : product.inStock ? "ADD TO BAG" : "UNAVAILABLE"}
+          {added ? "ADDED TO BAG" : product.isDemo ? "SAMPLE · NOT FOR SALE" : product.inStock ? "ADD TO BAG" : "UNAVAILABLE"}
         </button>
-        <button className="group flex min-h-10 w-full items-center justify-center gap-1.5 border border-[#541820] bg-[#fffdf9] px-2 py-2.5 text-[8px] font-medium tracking-[0.12em] text-[#541820] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#fbf1e7] hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-50 sm:gap-2 sm:px-3 sm:text-[9px]" disabled={!product.inStock} onClick={handleOrderNow} type="button">
+        <button className="group flex min-h-10 w-full items-center justify-center gap-1.5 border border-[#541820] bg-[#fffdf9] px-2 py-2.5 text-[8px] font-medium tracking-[0.12em] text-[#541820] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#fbf1e7] hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-50 sm:gap-2 sm:px-3 sm:text-[9px]" disabled={!product.inStock || product.isDemo} onClick={handleOrderNow} type="button">
           ORDER NOW <ArrowRight size={14} />
         </button>
       </div>

@@ -35,7 +35,7 @@ export default function AccountPageHeader({ name = "there" }: { name?: string })
     <AccountEntrance>
       <section className="group relative isolate min-h-[154px] overflow-hidden rounded-[2px] bg-[#4b111d] text-white shadow-[0_16px_42px_rgba(73,19,30,0.1)] sm:min-h-[174px] lg:min-h-[184px]">
         <img
-          src="/images/account-member-banner.png"
+          src="/images/account-member-banner.webp"
           alt=""
           aria-hidden="true"
           className="absolute inset-0 -z-20 h-full w-full object-cover object-center transition-transform duration-1000 ease-out group-hover:scale-[1.035] motion-reduce:transition-none"

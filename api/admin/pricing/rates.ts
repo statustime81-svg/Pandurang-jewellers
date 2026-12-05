@@ -1,8 +1,8 @@
-import { jsonResponse, requireAdmin } from "../../../server/lib/requireAdmin";
-import { normalizePurity } from "../../../server/lib/pricingValidation";
+import { adaptFetchHandler } from "../../../server/lib/apiHandlerAdapter.js";
+import { jsonResponse, requireAdmin } from "../../../server/lib/requireAdmin.js";
+import { normalizePurity } from "../../../server/lib/pricingValidation.js";
 
-export default {
-  async fetch(request: Request) {
+async function fetchHandler(request: Request) {
     const auth = await requireAdmin(request);
     if ("response" in auth) return auth.response;
     if (request.method === "GET") {
@@ -23,5 +23,6 @@ export default {
     if (error) return jsonResponse({ error: error.message }, 400);
     await auth.client.from("audit_logs").insert({ actor_id: auth.userId, action: "metal_rate.updated", entity_type: "metal_pricing_rate", entity_id: data.id });
     return jsonResponse({ data });
-  },
-};
+}
+
+export default adaptFetchHandler(fetchHandler);

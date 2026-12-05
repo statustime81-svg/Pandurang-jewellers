@@ -78,7 +78,7 @@ async function adminRequest<T>(path: string, method = "GET", body?: unknown): Pr
     if (!response.ok) return { data: null, error: result.error ?? "The request failed." };
     return { data: result.data ?? null, error: null };
   } catch {
-    return { data: null, error: "Could not reach the store API. Use Vercel Dev for local API routes." };
+    return { data: null, error: "Could not reach the local Node API. Check the Vite terminal and .env.local settings." };
   }
 }
 

@@ -1,8 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, Grid2X2, Heart, List, ShoppingBag, SlidersHorizontal } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { useCart } from "../../features/cart/CartContext";
-import { categories, formatPrice, products } from "../../features/products/demoData";
+import { formatPrice } from "../../features/products/demoData";
+import { listStorefrontCategories, listStorefrontProducts } from "../../services/api/products";
+import type { Product } from "../../types/product";
 
 type SortMode = "featured" | "newest" | "price-low" | "price-high" | "name";
 type ViewMode = "grid" | "feed";
@@ -16,6 +18,9 @@ const priceRanges = [
 
 export default function CollectionsPage() {
   const { slug } = useParams();
+  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Array<{ name: string; slug: string; image: string }>>([]);
+  const [catalogLoading, setCatalogLoading] = useState(true);
   const [sort, setSort] = useState<SortMode>("featured");
   const [favorites, setFavorites] = useState<string[]>([]);
   const [addedId, setAddedId] = useState("");
@@ -27,8 +32,22 @@ export default function CollectionsPage() {
   const [view, setView] = useState<ViewMode>("grid");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const { addItem } = useCart();
+  useEffect(() => {
+    let active = true;
+    Promise.all([listStorefrontProducts(), listStorefrontCategories()])
+      .then(([productRows, categoryRows]) => {
+        if (active) {
+          setProducts(productRows);
+          setCategories(categoryRows);
+        }
+      })
+      .finally(() => {
+        if (active) setCatalogLoading(false);
+      });
+    return () => { active = false; };
+  }, []);
   const activeCategory = categories.find((category) => category.slug === slug);
-  const materials = useMemo(() => [...new Set(products.map((product) => product.material))].sort(), []);
+  const materials = useMemo(() => [...new Set(products.map((product) => product.material))].sort(), [products]);
 
   const visibleProducts = useMemo(() => {
     let filtered = slug ? products.filter((product) => product.categories.includes(slug)) : [...products];
@@ -48,7 +67,7 @@ export default function CollectionsPage() {
     if (sort === "price-high") result.sort((a, b) => b.price - a.price);
     if (sort === "name") result.sort((a, b) => a.name.localeCompare(b.name));
     return result;
-  }, [slug, sort, availableOnly, newOnly, selectedPriceRange, selectedMaterials, selectedCategories]);
+  }, [products, slug, sort, availableOnly, newOnly, selectedPriceRange, selectedMaterials, selectedCategories]);
 
   function toggleFavorite(id: string) {
     setFavorites((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
@@ -66,7 +85,7 @@ export default function CollectionsPage() {
       : [...current, material]);
   }
 
-  const heroImage = "/images/pandurang-ring-banner.png";
+  const heroImage = "/images/pandurang-ring-banner.webp";
   const collectionName = activeCategory?.name ?? "All jewellery";
 
   return (
@@ -190,7 +209,9 @@ export default function CollectionsPage() {
               </label>
             </div>
 
-            {visibleProducts.length === 0 ? (
+            {catalogLoading ? (
+              <div className="py-20 text-center text-sm text-[#777168]">Loading jewellery…</div>
+            ) : visibleProducts.length === 0 ? (
               <div className="py-20 text-center">
                 <h2 className="pj-display text-3xl text-[#302d29]">No pieces in this collection yet</h2>
                 <p className="mt-3 text-sm text-[#777168]">Try changing your filters or explore all jewellery.</p>
@@ -206,13 +227,13 @@ export default function CollectionsPage() {
                         <Link aria-label={`View ${product.name}`} className="block h-full w-full" to={`/product/${product.slug}`}><img src={product.image} alt={product.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" /></Link>
                         {product.label && <span className="absolute left-2 top-2 bg-[#fbf9f5] px-2 py-1 text-[8px] uppercase tracking-[0.1em] text-[#302d29]">{product.label}</span>}
                         <button type="button" onClick={() => toggleFavorite(product.id)} aria-label={selected ? "Remove from wishlist" : "Add to wishlist"} className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-[#fbf9f5]/95 text-[#302d29] transition-all hover:scale-110 hover:text-[#8f6d3f]"><Heart size={15} className={selected ? "fill-[#b9915b] text-[#b9915b]" : ""} strokeWidth={1.5} /></button>
-                        {view === "grid" && <button type="button" onClick={() => { addItem(product); setAddedId(product.id); }} className="absolute bottom-0 left-0 right-0 flex translate-y-full items-center justify-center gap-2 bg-[#fbf9f5]/95 py-3 text-[9px] tracking-[0.14em] transition-transform duration-300 group-hover:translate-y-0"><ShoppingBag size={13} />{addedId === product.id ? "ADDED TO BAG" : "ADD TO BAG"}</button>}
+                        {view === "grid" && <button type="button" disabled={product.isDemo} onClick={() => { if (product.isDemo) return; addItem(product); setAddedId(product.id); }} className="absolute bottom-0 left-0 right-0 flex translate-y-full items-center justify-center gap-2 bg-[#fbf9f5]/95 py-3 text-[9px] tracking-[0.14em] transition-transform duration-300 group-hover:translate-y-0 disabled:cursor-not-allowed disabled:text-[#8b8278]"><ShoppingBag size={13} />{product.isDemo ? "SAMPLE · NOT FOR SALE" : addedId === product.id ? "ADDED TO BAG" : "ADD TO BAG"}</button>}
                       </div>
                       <div className={view === "grid" ? "pt-3" : "flex flex-col items-start justify-center py-2"}>
                         <p className="text-[9px] uppercase tracking-[0.1em] text-[#8f6d3f]">{product.material}</p>
                         <Link to={`/product/${product.slug}`} className="mt-1 block font-sans text-sm text-[#302d29] transition-colors hover:text-[#8f6d3f] sm:text-base">{product.name}</Link>
                         <p className="mt-1.5 text-xs text-[#302d29]">{formatPrice(product.price)}</p>
-                        {view === "feed" && <button type="button" onClick={() => { addItem(product); setAddedId(product.id); }} className="mt-3 inline-flex items-center gap-2 border-b border-[#b9915b] pb-1 text-[9px] font-medium tracking-[0.13em] text-[#541820] transition-colors hover:text-[#9a6c2b]"><ShoppingBag size={13} />{addedId === product.id ? "ADDED TO BAG" : "ADD TO BAG"}</button>}
+                        {view === "feed" && <button type="button" disabled={product.isDemo} onClick={() => { if (product.isDemo) return; addItem(product); setAddedId(product.id); }} className="mt-3 inline-flex items-center gap-2 border-b border-[#b9915b] pb-1 text-[9px] font-medium tracking-[0.13em] text-[#541820] transition-colors hover:text-[#9a6c2b] disabled:cursor-not-allowed disabled:opacity-60"><ShoppingBag size={13} />{product.isDemo ? "SAMPLE · NOT FOR SALE" : addedId === product.id ? "ADDED TO BAG" : "ADD TO BAG"}</button>}
                       </div>
                     </article>
                   );

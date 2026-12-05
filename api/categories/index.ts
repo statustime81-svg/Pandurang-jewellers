@@ -1,11 +1,11 @@
-import { jsonResponse, requireAdmin } from "../../server/lib/requireAdmin";
+import { adaptFetchHandler } from "../../server/lib/apiHandlerAdapter.js";
+import { jsonResponse, requireAdmin } from "../../server/lib/requireAdmin.js";
 
 function validSlug(value: unknown): value is string {
   return typeof value === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
 }
 
-export default {
-  async fetch(request: Request) {
+async function fetchHandler(request: Request) {
     const auth = await requireAdmin(request);
     if ("response" in auth) return auth.response;
 
@@ -45,5 +45,6 @@ export default {
     }
 
     return jsonResponse({ error: "Method not allowed." }, 405);
-  },
-};
+}
+
+export default adaptFetchHandler(fetchHandler);

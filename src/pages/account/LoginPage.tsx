@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../features/auth/AuthContext";
 
 export default function LoginPage() {
-  const { user, signIn, configured } = useAuth();
+  const { user, profile, signIn, configured } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [email, setEmail] = useState("");
@@ -11,7 +11,9 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  if (user) return <Navigate to="/account" replace />;
+  if (user && profile?.role === "admin") return <Navigate to="/admin/dashboard" replace />;
+  if (user && profile?.role === "staff") return <Navigate to="/staff" replace />;
+  if (user && profile?.role === "customer") return <Navigate to="/account" replace />;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -20,7 +22,12 @@ export default function LoginPage() {
     const result = await signIn(email.trim(), password);
     setBusy(false);
     if (result.error) setError(result.error);
-    else navigate((location.state as { from?: string } | null)?.from ?? "/account", { replace: true });
+    else if (result.role === "admin") navigate("/admin/dashboard", { replace: true });
+    else if (result.role === "staff") navigate("/staff", { replace: true });
+    else {
+      const requestedPath = (location.state as { from?: string } | null)?.from;
+      navigate(requestedPath?.startsWith("/account") ? requestedPath : "/account", { replace: true });
+    }
   }
 
   const inputClass = "mt-1 w-full border border-[#d9d0c3] bg-[#fbf9f5] px-3 py-3 text-sm outline-none focus:border-[#8f6d3f]";

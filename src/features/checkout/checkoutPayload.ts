@@ -23,11 +23,15 @@ export function toCheckoutPaymentInput(form: {
     variantId: item.variantId || null,
     quantity: Math.floor(Number(item.quantity)),
   }));
+  const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
   if (!customer.name || !customer.email || !customer.phone || !address.address_line1 || !address.city || !address.state || !/^\d{6}$/.test(address.pincode)) {
     throw new Error("Please complete all required contact and delivery details.");
   }
   if (!safeItems.length || safeItems.some((item) => !item.productId || !Number.isInteger(item.quantity) || item.quantity < 1)) {
     throw new Error("Your cart has an invalid item. Please review it before payment.");
+  }
+  if (safeItems.some((item) => !uuidPattern.test(item.productId) || (item.variantId && !uuidPattern.test(item.variantId)))) {
+    throw new Error("Your bag contains a sample or outdated product. Remove it, then add a product from the live catalogue before paying.");
   }
   return { customer, address, items: safeItems };
 }

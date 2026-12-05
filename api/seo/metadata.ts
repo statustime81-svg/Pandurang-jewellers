@@ -1,3 +1,4 @@
+import { adaptFetchHandler } from "../../server/lib/apiHandlerAdapter.js";
 import { serverSupabase } from "../../server/lib/supabaseAdmin.js";
 import { jsonResponse } from "../../server/lib/requireAdmin.js";
 import { getPublicSiteUrl, validPublicSlug } from "../../server/lib/seo.js";
@@ -9,8 +10,7 @@ const staticMetadata: Record<string, { title: string; description: string }> = {
   "/contact": { title: "Contact | PANDURANG Jewellers", description: "Contact PANDURANG Jewellers for product and store enquiries." },
   "/faq": { title: "Frequently Asked Questions | PANDURANG Jewellers", description: "Find answers to common shopping, jewellery, delivery, and order questions." },
 };
-export default {
-  async fetch(request: Request) {
+async function fetchHandler(request: Request) {
     if (request.method !== "GET") return jsonResponse({ error: "Method not allowed." }, 405);
     const url = new URL(request.url), pathname = url.searchParams.get("path") ?? "/";
     if (!pathname.startsWith("/") || pathname.startsWith("//") || pathname.includes("..")) return jsonResponse({ error: "Invalid public page path." }, 400);
@@ -42,5 +42,6 @@ export default {
       if (seo && pathname === "/" && typeof seo.description === "string") result.description = seo.description;
     }
     return jsonResponse({ data: result });
-  },
-};
+}
+
+export default adaptFetchHandler(fetchHandler);

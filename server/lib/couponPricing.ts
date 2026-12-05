@@ -1,8 +1,8 @@
-import type { VercelRequest } from "@vercel/node";
+import type { NodeApiRequest } from "./apiTypes.js";
 
 export type CheckoutLineInput = { productId: string; variantId: string | null; quantity: number };
 
-export function getBearerToken(req: VercelRequest) {
+export function getBearerToken(req: NodeApiRequest) {
   const value = String(req.headers.authorization ?? "");
   return value.startsWith("Bearer ") ? value.slice(7).trim() : "";
 }

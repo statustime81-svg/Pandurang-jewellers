@@ -1,8 +1,8 @@
-import type { VercelRequest,VercelResponse } from "@vercel/node";
-import { requireRefundAdmin,sendJson } from "../../../server/lib/refundAuth";
-import { createRazorpayRefund,RazorpayRefundError } from "../../../server/lib/razorpayRefunds";
-export default async function handler(req:VercelRequest,res:VercelResponse){
- if(req.method!=="POST")return sendJson(res,405,{error:"Method not allowed."});const auth=await requireRefundAdmin(req);if("error" in auth)return sendJson(res,auth.status,{error:auth.error});
+import type { NodeApiRequest, NodeApiResponse } from "../../../server/lib/apiTypes.js";
+import { requireRefundAdmin,sendJson } from "../../../server/lib/refundAuth.js";
+import { createRazorpayRefund,RazorpayRefundError } from "../../../server/lib/razorpayRefunds.js";
+export default async function handler(req:NodeApiRequest,res:NodeApiResponse){
+ if(req.method!=="POST")return sendJson(res,405,{error:"Method not allowed."});const auth=await requireRefundAdmin(req);if("error" in auth)return sendJson(res,auth.status ?? 400,{error:auth.error});
  try{
   const body=typeof req.body==="string"?JSON.parse(req.body):req.body??{};const orderId=String(body.orderId??"");const reason=String(body.reason??"").trim();const amount=Number(body.amount);const key=String(body.idempotencyKey??"");const restock=body.restock===true;
   if(!/^[0-9a-f-]{36}$/i.test(orderId)||!Number.isFinite(amount)||amount<=0||reason.length<3||reason.length>500||!/^[a-zA-Z0-9_-]{12,100}$/.test(key))return sendJson(res,400,{error:"Refund amount, reason, order, or request key is invalid."});

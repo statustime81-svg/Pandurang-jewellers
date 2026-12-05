@@ -1,9 +1,9 @@
-import { jsonResponse, requireAdmin } from "../../../../server/lib/requireAdmin";
-import { calculateJewelleryPrice } from "../../../../server/lib/pricingMath";
-import { parsePricingInput } from "../../../../server/lib/pricingValidation";
+import { adaptFetchHandler } from "../../../../server/lib/apiHandlerAdapter.js";
+import { jsonResponse, requireAdmin } from "../../../../server/lib/requireAdmin.js";
+import { calculateJewelleryPrice } from "../../../../server/lib/pricingMath.js";
+import { parsePricingInput } from "../../../../server/lib/pricingValidation.js";
 
-export default {
-  async fetch(request: Request) {
+async function fetchHandler(request: Request) {
     if (request.method !== "PATCH") return jsonResponse({ error: "Method not allowed." }, 405);
     const auth = await requireAdmin(request);
     if ("response" in auth) return auth.response;
@@ -29,5 +29,6 @@ export default {
     if (historyError) return jsonResponse({ error: "Price was saved, but its audit history could not be written: " + historyError.message }, 500);
     await auth.client.from("audit_logs").insert({ actor_id: auth.userId, action: "product.price_calculated", entity_type: "product", entity_id: id });
     return jsonResponse({ data: { id, price, ...breakdown, appliedCalculatedPrice: body.apply_calculated_price === true } });
-  },
-};
+}
+
+export default adaptFetchHandler(fetchHandler);

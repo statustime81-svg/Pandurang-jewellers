@@ -1,11 +1,11 @@
+import { adaptFetchHandler } from "../../server/lib/apiHandlerAdapter.js";
 import { serverSupabase } from "../../server/lib/supabaseAdmin.js";
 import { getPublicSiteUrl, validPublicSlug, xmlEscape } from "../../server/lib/seo.js";
 
 const staticRoutes = ["/", "/collections", "/about", "/contact", "/faq", "/shipping", "/returns", "/privacy", "/terms"];
 function xmlResponse(xml: string, status = 200) { return new Response(xml, { status, headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400" } }); }
 function entry(url: string, lastmod?: string | null) { return `<url><loc>${xmlEscape(url)}</loc>${lastmod ? `<lastmod>${new Date(lastmod).toISOString().slice(0,10)}</lastmod>` : ""}</url>`; }
-export default {
-  async fetch(request: Request) {
+async function fetchHandler(request: Request) {
     if (request.method !== "GET") return xmlResponse("<error>Method not allowed</error>", 405);
     const base = getPublicSiteUrl();
     const urls = new Set(staticRoutes.map(route => entry(base + route)));
@@ -20,5 +20,6 @@ export default {
     }
     const xml = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...urls].join("")}</urlset>`;
     return xmlResponse(xml);
-  },
-};
+}
+
+export default adaptFetchHandler(fetchHandler);

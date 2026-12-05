@@ -1,9 +1,9 @@
-import type { VercelRequest,VercelResponse } from "@vercel/node";
-import { authenticateUser,sendJson } from "../../server/lib/reviewAuth";
+import type { NodeApiRequest, NodeApiResponse } from "../../server/lib/apiTypes.js";
+import { authenticateUser,sendJson } from "../../server/lib/reviewAuth.js";
 
-export default async function handler(req:VercelRequest,res:VercelResponse){
+export default async function handler(req:NodeApiRequest,res:NodeApiResponse){
  if(req.method!=="POST")return sendJson(res,405,{error:"Method not allowed."});
- const auth=await authenticateUser(req);if("error" in auth)return sendJson(res,auth.status,{error:auth.error});
+ const auth=await authenticateUser(req);if("error" in auth)return sendJson(res,auth.status ?? 400,{error:auth.error});
  try{
   const body=typeof req.body==="string"?JSON.parse(req.body):req.body??{};
   const productId=String(body.productId??"");const rating=Number(body.rating);const title=String(body.title??"").trim();const content=String(body.content??"").trim();

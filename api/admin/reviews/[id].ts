@@ -1,8 +1,8 @@
-import type { VercelRequest,VercelResponse } from "@vercel/node";
-import { authenticateAdmin,sendJson } from "../../../server/lib/reviewAuth";
-export default async function handler(req:VercelRequest,res:VercelResponse){
+import type { NodeApiRequest, NodeApiResponse } from "../../../server/lib/apiTypes.js";
+import { authenticateAdmin,sendJson } from "../../../server/lib/reviewAuth.js";
+export default async function handler(req:NodeApiRequest,res:NodeApiResponse){
  if(req.method!=="PATCH")return sendJson(res,405,{error:"Method not allowed."});
- const auth=await authenticateAdmin(req);if("error" in auth)return sendJson(res,auth.status,{error:auth.error});
+ const auth=await authenticateAdmin(req);if("error" in auth)return sendJson(res,auth.status ?? 400,{error:auth.error});
  const id=String(req.query.id??"");if(!/^[0-9a-f-]{36}$/i.test(id))return sendJson(res,400,{error:"Review ID is invalid."});
  try{
   const body=typeof req.body==="string"?JSON.parse(req.body):req.body??{};const status=String(body.status??"");const note=String(body.note??"").trim().slice(0,300);

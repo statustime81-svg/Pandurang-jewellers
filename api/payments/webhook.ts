@@ -1,10 +1,10 @@
-import type { VercelRequest, VercelResponse } from "@vercel/node";
+import type { NodeApiRequest, NodeApiResponse } from "../../server/lib/apiTypes.js";
 import { serverSupabase } from "../../server/lib/supabaseAdmin.js";
 import { readRawBody, sendJson, verifyWebhookSignature } from "../../server/lib/razorpayCheckout.js";
 
 export const config = { api: { bodyParser: false } };
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: NodeApiRequest, res: NodeApiResponse) {
   if (req.method !== "POST") return sendJson(res, 405, { error: "Method not allowed." });
   if (!serverSupabase) return sendJson(res, 503, { error: "Webhook service is not configured." });
   try {
