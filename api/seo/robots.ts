@@ -1,4 +1,4 @@
-import { getPublicSiteUrl } from "../../server/lib/seo";
+import { getPublicSiteUrl } from "../../server/lib/seo.js";
 export default {
   async fetch(request: Request) {
     if (request.method !== "GET") return new Response("Method not allowed", { status: 405, headers: { "Content-Type": "text/plain; charset=utf-8" } });

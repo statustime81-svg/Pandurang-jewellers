@@ -5,7 +5,7 @@ import type { Product } from "../../types/product";
 
 function normalizeProduct(row: any): Product {
   const images = [...(row.product_images ?? [])].sort(
-    (a: any, b: any) => a.display_order - b.display_order,
+    (a: any, b: any) => a.sort_order - b.sort_order,
   );
   const categoryRows = (row.product_categories ?? []).flatMap((link: any) => {
     const value = link.categories;
@@ -29,7 +29,7 @@ function normalizeProduct(row: any): Product {
     weightGrams,
     weight: `${weightGrams} g`,
     sizeOptions: [],
-    inStock: Number(row.stock ?? 0) > 0,
+    inStock: Number(row.stock_quantity ?? 0) > 0,
     categorySlugs,
     image: images.find((image: any) => image.is_primary)?.image_url ?? gallery[0] ?? demoProducts[0].image,
     gallery: gallery.length ? gallery : [demoProducts[0].image],
@@ -41,7 +41,7 @@ export async function listStorefrontProducts(): Promise<Product[]> {
   if (!supabase) return demoProducts;
   const { data, error } = await supabase
     .from("products")
-    .select("id,name,slug,sku,short_description,description,price,sale_price,material,purity,weight_grams,stock,product_images(image_url,display_order,is_primary),product_categories(categories(name,slug))")
+    .select("id,name,slug,sku,short_description,description,price,sale_price,material,purity,weight_grams,stock_quantity,product_images(image_url,sort_order,is_primary),product_categories(categories(name,slug))")
     .eq("status", "published")
     .order("created_at", { ascending: false })
     .limit(300);

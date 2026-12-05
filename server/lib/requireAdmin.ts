@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { serverSupabase } from "./supabaseAdmin";
+import { serverSupabase } from "./supabaseAdmin.js";
 
 export function jsonResponse(data: unknown, status = 200) {
   return Response.json(data, {

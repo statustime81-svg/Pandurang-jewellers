@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { serverSupabase } from "../../server/lib/supabaseAdmin";
-import { readRawBody, sendJson, verifyWebhookSignature } from "../../server/lib/razorpayCheckout";
+import { serverSupabase } from "../../server/lib/supabaseAdmin.js";
+import { readRawBody, sendJson, verifyWebhookSignature } from "../../server/lib/razorpayCheckout.js";
 
 export const config = { api: { bodyParser: false } };
 

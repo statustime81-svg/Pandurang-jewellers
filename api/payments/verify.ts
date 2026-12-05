@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { serverSupabase } from "../../server/lib/supabaseAdmin";
-import { razorpayConfig, sendJson, verifyCheckoutSignature } from "../../server/lib/razorpayCheckout";
+import { serverSupabase } from "../../server/lib/supabaseAdmin.js";
+import { razorpayConfig, sendJson, verifyCheckoutSignature } from "../../server/lib/razorpayCheckout.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") return sendJson(res, 405, { error: "Method not allowed." });
