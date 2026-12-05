@@ -1,0 +1,3 @@
+import type {SalesReport} from "../../../types/adminReports";
+const cell=(value:unknown)=>{const text=String(value??"");return/[",\n]/.test(text)?`"${text.replace(/"/g,'""')}"`:text;};
+export function salesReportCsv(report:SalesReport){const rows:string[][]=[["Date","Orders","Paid orders","Net paid sales (INR)"],...report.daily.map(day=>[day.date,String(day.orders),String(day.paidOrders),String(day.revenue)]),[],["Order status","Count"],...report.orderStatuses.map(row=>[row.status,String(row.count)]),[],["Payment status","Count"],...report.paymentStatuses.map(row=>[row.status,String(row.count)])];return rows.map(row=>row.map(cell).join(",")).join("\r\n");}

@@ -1,0 +1,1 @@
+export default function StaffPageHeader({eyebrow,title,description}:{eyebrow:string;title:string;description:string}){return <header><p className="text-[9px] tracking-[0.2em] text-[#987748]">{eyebrow}</p><h1 className="mt-2 font-display text-3xl text-[#282720] sm:text-4xl">{title}</h1><p className="mt-2 max-w-2xl text-xs leading-5 text-[#777168]">{description}</p></header>;}

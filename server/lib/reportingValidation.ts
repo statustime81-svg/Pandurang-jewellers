@@ -1,0 +1,4 @@
+export type DateRange={startDate:string;endDate:string};
+const isoDate=/^\d{4}-\d{2}-\d{2}$/;
+function validDate(value:string){if(!isoDate.test(value))return false;const date=new Date(value+"T00:00:00.000Z");return !Number.isNaN(date.getTime())&&date.toISOString().slice(0,10)===value;}
+export function parseDateRange(start:string|null,end:string|null):DateRange|string{if(!start||!end||!validDate(start)||!validDate(end))return "Choose valid start and end dates.";const from=Date.parse(start+"T00:00:00Z"),to=Date.parse(end+"T00:00:00Z");if(to<from)return "End date must be on or after start date.";if((to-from)/86400000>365)return "Choose a date range of 366 days or less.";if(end>new Date().toISOString().slice(0,10))return "End date cannot be in the future.";return{startDate:start,endDate:end};}

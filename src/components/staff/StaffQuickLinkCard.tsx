@@ -1,0 +1,3 @@
+import { Link } from "react-router";
+import type { LucideIcon } from "lucide-react";
+export default function StaffQuickLinkCard({to,title,description,icon:Icon}:{to:string;title:string;description:string;icon:LucideIcon}){return <Link to={to} className="group border border-[#e8e0d4] bg-white p-5 transition-colors hover:border-[#c6a46b]"><span className="flex h-10 w-10 items-center justify-center bg-[#f5f0e7] text-[#8f6d3f]"><Icon size={18}/></span><h2 className="mt-4 font-display text-xl">{title}</h2><p className="mt-2 text-xs leading-5 text-[#777168]">{description}</p><span className="mt-4 inline-block text-[9px] tracking-wider text-[#8f6d3f]">OPEN MODULE →</span></Link>;}

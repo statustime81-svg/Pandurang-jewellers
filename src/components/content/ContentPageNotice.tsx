@@ -1,0 +1,1 @@
+export default function ContentPageNotice({updatedAt}:{updatedAt:string}){const date=new Date(updatedAt);if(Number.isNaN(date.getTime()))return null;return <p className="mt-8 border-t border-[#e8e0d4] pt-4 text-[10px] text-[#8c806f]">Last updated {date.toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"})}</p>;}

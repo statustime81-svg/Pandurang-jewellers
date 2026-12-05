@@ -1,0 +1,2 @@
+import { parseContentBlocks } from "../../features/content/parseContentBlocks";
+export default function PublicContentBody({content}:{content:string}){const blocks=parseContentBlocks(content);return <div className="space-y-5 text-sm leading-7 text-[#5f5a52]">{blocks.map((block,index)=>block.type==="paragraph"?<p key={index}>{block.text}</p>:<ul key={index} className="list-disc space-y-2 pl-6">{block.items.map((item,itemIndex)=><li key={itemIndex}>{item}</li>)}</ul>)}</div>;}

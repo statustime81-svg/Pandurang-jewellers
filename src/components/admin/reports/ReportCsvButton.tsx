@@ -1,0 +1,3 @@
+import type {SalesReport} from "../../../types/adminReports";
+import {salesReportCsv} from "../../../features/admin/reports/csv";
+export default function ReportCsvButton({report}:{report:SalesReport|null}){function download(){if(!report)return;const blob=new Blob(["\uFEFF",salesReportCsv(report)],{type:"text/csv;charset=utf-8"});const url=URL.createObjectURL(blob);const anchor=document.createElement("a");anchor.href=url;anchor.download=`pandurang-sales-${report.startDate}-to-${report.endDate}.csv`;anchor.click();URL.revokeObjectURL(url);}return <button type="button" onClick={download} disabled={!report} className="border border-[#ded5c7] bg-white px-4 py-2.5 text-[10px] tracking-wider disabled:opacity-40">EXPORT CSV</button>;}

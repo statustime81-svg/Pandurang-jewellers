@@ -1,0 +1,22 @@
+export type Product = {
+  id: string;
+  slug: string;
+  sku?: string;
+  name: string;
+  categories: string[];
+  shortDescription: string;
+  description: string;
+  price: number;
+  material: string;
+  purity: string;
+  weightGrams: number;
+  weight: string;
+  sizeOptions: string[];
+  inStock: boolean;
+  categorySlugs: string[];
+  image: string;
+  gallery: string[];
+  label?: string;
+  badge?: string;
+  isDemo?: boolean;
+};

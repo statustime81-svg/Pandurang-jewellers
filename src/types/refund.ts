@@ -1,0 +1,3 @@
+export type RefundStatus="pending"|"processed"|"failed";
+export type RefundRecord={id:string;payment_id:string;provider_refund_id:string|null;amount:number|string;reason:string|null;status:RefundStatus;requested_by:string|null;restock_requested:boolean;restocked:boolean;idempotency_key?:string;created_at:string;processed_at:string|null;payments?:{id:string;order_id:string;provider_payment_id:string;amount:number|string;currency:string;orders?:{order_number:string;customer_name:string;order_status:string;payment_status:string}}};
+export type RefundCreateInput={orderId:string;amount:number;reason:string;restock:boolean;idempotencyKey:string};

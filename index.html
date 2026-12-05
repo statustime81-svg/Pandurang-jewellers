@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f0e5" />
+    <link rel="preload" as="image" href="/assets/pandurang-logo.webp" fetchpriority="high" />
+    <title>Pandurang Jewellers</title>
+    <style>
+      #pj-initial-loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 43%,#fffaf0 0%,#fbf2e2 48%,#f2e4c9 100%);opacity:1;transition:opacity .7s cubic-bezier(.2,.75,.25,1),transform .7s cubic-bezier(.2,.75,.25,1),visibility .7s}
+      #pj-initial-loader:before,#pj-initial-loader:after{position:absolute;content:"";pointer-events:none}
+      #pj-initial-loader:before{width:min(76vw,720px);aspect-ratio:1;border:1px solid rgba(177,130,58,.13);border-radius:50%;box-shadow:0 0 0 24px rgba(177,130,58,.035),0 0 0 60px rgba(177,130,58,.025);animation:pj-loader-ring 8s linear infinite}
+      #pj-initial-loader:after{inset:0;background:linear-gradient(112deg,transparent 35%,rgba(255,255,255,.42) 48%,transparent 61%);transform:translateX(-120%);animation:pj-loader-sweep 3.2s ease-in-out infinite}
+      #pj-initial-loader .pj-loader-inner{position:relative;z-index:1;display:flex;width:min(84vw,470px);flex-direction:column;align-items:center;animation:pj-loader-rise .9s cubic-bezier(.2,.75,.25,1) both}
+      #pj-initial-loader img{display:block;width:min(100%,390px);height:auto;mix-blend-mode:multiply;filter:drop-shadow(0 14px 22px rgba(117,79,27,.12));animation:pj-loader-logo 3.2s ease-in-out infinite}
+      #pj-initial-loader .pj-loader-line{position:relative;width:min(48vw,190px);height:2px;margin-top:28px;overflow:hidden;background:rgba(145,101,38,.16)}
+      #pj-initial-loader .pj-loader-line:after{position:absolute;inset:0;width:38%;background:linear-gradient(90deg,#9a6c2b,#e0bd77,#9a6c2b);content:"";animation:pj-loader-progress 1.7s cubic-bezier(.4,0,.2,1) infinite}
+      #pj-initial-loader .pj-loader-caption{margin:15px 0 0;color:#806239;font:500 9px/1.5 Arial,sans-serif;letter-spacing:.3em;text-align:center;text-transform:uppercase}
+      #pj-initial-loader.pj-preloader--leaving{visibility:hidden;opacity:0;transform:translateY(-10px)}
+      @keyframes pj-loader-ring{to{transform:rotate(360deg)}}
+      @keyframes pj-loader-sweep{0%,15%{transform:translateX(-120%)}70%,100%{transform:translateX(120%)}}
+      @keyframes pj-loader-rise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+      @keyframes pj-loader-logo{0%,100%{transform:translateY(0);filter:drop-shadow(0 14px 22px rgba(117,79,27,.12))}50%{transform:translateY(-4px);filter:drop-shadow(0 18px 27px rgba(117,79,27,.2))}}
+      @keyframes pj-loader-progress{from{transform:translateX(-120%)}to{transform:translateX(360%)}}
+      @media(prefers-reduced-motion:reduce){#pj-initial-loader:before,#pj-initial-loader:after,#pj-initial-loader img,#pj-initial-loader .pj-loader-line:after,#pj-initial-loader .pj-loader-inner{animation-duration:.01ms;animation-iteration-count:1}}
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="pj-initial-loader" role="status" aria-live="polite" aria-label="Loading Pandurang Jewellers">
+      <div class="pj-loader-inner">
+        <img src="/assets/pandurang-logo.webp" alt="Pandurang Jewellers, Shine Forever" width="1881" height="836" fetchpriority="high" decoding="async" />
+        <span class="pj-loader-line" aria-hidden="true"></span>
+        <p class="pj-loader-caption">A little shine is on its way</p>
+      </div>
+    </div>
+    <script>
+      const pjLoader = document.getElementById("pj-initial-loader");
+      if (pjLoader) {
+        pjLoader.dataset.startedAt = String(performance.now());
+        window.setTimeout(() => {
+          const currentLoader = document.getElementById("pj-initial-loader");
+          if (currentLoader) {
+            currentLoader.classList.add("pj-preloader--leaving");
+            window.setTimeout(() => currentLoader.remove(), 700);
+          }
+        }, 20000);
+      }
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

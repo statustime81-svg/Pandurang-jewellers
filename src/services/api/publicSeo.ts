@@ -1,0 +1,2 @@
+import type { SeoMetadata } from "../../types/seo";
+export async function getPublicSeoMetadata(path:string):Promise<{data:SeoMetadata|null;error:string|null}>{try{const response=await fetch("/api/seo/metadata?path="+encodeURIComponent(path),{headers:{Accept:"application/json"}});const result=await response.json() as {data?:SeoMetadata;error?:string};if(!response.ok)return{data:null,error:result.error??"SEO metadata could not be loaded."};return{data:result.data??null,error:null};}catch{return{data:null,error:"SEO metadata service is unavailable."};}}

@@ -1,0 +1,9 @@
+import { useState,type FormEvent } from "react";
+import type { StaffOrder } from "../../types/staffOperations";
+const nextStatus:Record<string,string>={pending:"confirmed",confirmed:"processing",processing:"shipped",shipped:"delivered"};
+export default function StaffOrderStatusForm({order,busy,onUpdate}:{order:StaffOrder;busy:boolean;onUpdate:(payload:{orderId:string;status:string;note:string;courierName:string;trackingNumber:string})=>void}){
+ const next=nextStatus[order.order_status];const[courier,setCourier]=useState(order.courier_name??"");const[tracking,setTracking]=useState(order.tracking_number??"");const[note,setNote]=useState("");
+ if(!next)return <span className="text-[10px] text-[#878174]">No staff update available</span>;
+ function submit(event:FormEvent){event.preventDefault();onUpdate({orderId:order.id,status:next,note,courierName:courier,trackingNumber:tracking});}
+ return <form onSubmit={submit} className="min-w-[190px] space-y-1.5"><p className="text-[9px] text-[#777168]">Next: <span className="capitalize">{next}</span></p>{next==="shipped"&&<><input required aria-label="Courier name" value={courier} onChange={e=>setCourier(e.target.value)} placeholder="Courier name" className="w-full border border-[#ded5c7] px-2 py-1.5 text-[10px]"/><input required aria-label="Tracking number" value={tracking} onChange={e=>setTracking(e.target.value)} placeholder="Tracking number" className="w-full border border-[#ded5c7] px-2 py-1.5 text-[10px]"/></>}<input aria-label="Order update note" value={note} onChange={e=>setNote(e.target.value)} maxLength={500} placeholder="Optional note" className="w-full border border-[#ded5c7] px-2 py-1.5 text-[10px]"/><button disabled={busy} className="bg-[#252622] px-3 py-2 text-[9px] text-white disabled:opacity-50">{busy?"SAVING…":"UPDATE STATUS"}</button></form>;
+}
