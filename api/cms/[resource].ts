@@ -9,7 +9,7 @@ const tableByResource: Record<string, string> = {
 };
 
 const fieldsByResource: Record<string, string[]> = {
-  banners: ["internal_name", "desktop_image_url", "mobile_image_url", "headline", "subtitle", "cta_label", "cta_url", "placement", "display_order", "starts_at", "ends_at", "is_active"],
+  banners: ["internal_name", "desktop_image_url", "mobile_image_url", "eyebrow", "headline", "tagline", "subtitle", "cta_label", "cta_url", "placement", "display_order", "starts_at", "ends_at", "is_active"],
   testimonials: ["customer_display_name", "content", "rating", "image_url", "source", "display_order", "approval_status"],
   pages: ["title", "slug", "content", "status", "seo_title", "seo_description"],
 };
@@ -38,6 +38,11 @@ function validate(resource: string, body: Record<string, unknown>, creating: boo
     if (body.cta_url !== undefined && body.cta_url && typeof body.cta_url !== "string") return "CTA URL is invalid.";
     if (body.display_order !== undefined && (!Number.isInteger(Number(body.display_order)) || Number(body.display_order) < 0)) return "Display order must be a non-negative whole number.";
     if (body.is_active !== undefined && typeof body.is_active !== "boolean") return "Banner active status is invalid.";
+    for (const field of ["eyebrow", "headline", "tagline", "subtitle", "cta_label", "cta_url"]) {
+      if (body[field] !== undefined && body[field] !== null && typeof body[field] !== "string") return `Banner ${field.replace(/_/g, " ")} must be text.`;
+    }
+    if (body.headline !== undefined && typeof body.headline === "string" && body.headline.length > 120) return "Banner headline must be 120 characters or fewer.";
+    if (body.subtitle !== undefined && typeof body.subtitle === "string" && body.subtitle.length > 260) return "Banner subtitle must be 260 characters or fewer.";
     if (body.starts_at && body.ends_at && Date.parse(String(body.ends_at)) <= Date.parse(String(body.starts_at))) return "End date must be after start date.";
   }
   if (resource === "testimonials") {
@@ -68,6 +73,9 @@ function pickFields(resource: string, body: Record<string, unknown>) {
     if (result.starts_at === "") result.starts_at = null;
     if (result.ends_at === "") result.ends_at = null;
     if (result.mobile_image_url === "") result.mobile_image_url = null;
+    for (const field of ["eyebrow", "headline", "tagline", "subtitle", "cta_label", "cta_url"]) {
+      if (result[field] === "") result[field] = null;
+    }
   }
   if (resource === "testimonials" && result.rating === "") result.rating = null;
   return result;

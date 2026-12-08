@@ -36,64 +36,6 @@ type HeroSlide = {
   cta_url: string;
 };
 
-const fallbackSlides: HeroSlide[] = [
-  {
-    id: "pandurang-emerald-edit",
-    desktop_image_url: "/images/pandurang-slide-02-emerald.webp",
-    mobile_image_url: null,
-    eyebrow: "PANDURANG JEWELLERS",
-    headline: "Pandurang Jewellers",
-    tagline: "Shine Forever",
-    subtitle: "Discover exquisite jewellery crafted with love for your most precious moments.",
-    cta_label: "SHOP THE COLLECTION",
-    cta_url: "/collections",
-  },
-  {
-    id: "pandurang-blush-edit",
-    desktop_image_url: "/images/pandurang-slide-03-blush.webp",
-    mobile_image_url: null,
-    eyebrow: "MADE FOR YOUR MOMENTS",
-    headline: "A touch of gold",
-    tagline: "For every celebration",
-    subtitle: "Find a timeless piece to make every occasion feel a little more special.",
-    cta_label: "DISCOVER MORE",
-    cta_url: "/collections",
-  },
-  {
-    id: "pandurang-bridal-legacy",
-    desktop_image_url: "/images/pandurang-jewellers-hero.webp",
-    mobile_image_url: null,
-    eyebrow: "THE PANDURANG BRIDAL EDIT",
-    headline: "A legacy in gold",
-    tagline: "Made for your forever",
-    subtitle: "Heirloom-inspired jewellery for the moments your family will treasure for generations.",
-    cta_label: "EXPLORE BRIDAL JEWELLERY",
-    cta_url: "/collections",
-  },
-  {
-    id: "pandurang-silver-payal",
-    desktop_image_url: "/images/pandurang-silver-payal.webp",
-    mobile_image_url: null,
-    eyebrow: "THE SILVER EDIT",
-    headline: "A little silver",
-    tagline: "Made for every moment",
-    subtitle: "Discover delicate silver payal, crafted to bring a graceful touch to every occasion.",
-    cta_label: "SHOP SILVER JEWELLERY",
-    cta_url: "/collections/silver",
-  },
-  {
-    id: "pandurang-signature-ring",
-    desktop_image_url: "/images/pandurang-ring-banner.webp",
-    mobile_image_url: null,
-    eyebrow: "FOR YOUR FOREVER MOMENT",
-    headline: "A promise in every sparkle",
-    tagline: "A story only yours",
-    subtitle: "Find a ring that celebrates the moments and promises you want to hold close.",
-    cta_label: "EXPLORE RINGS",
-    cta_url: "/collections/rings",
-  },
-];
-
 const benefits = [
   { title: "Hallmarked jewellery", detail: "Quality you can trust", icon: BadgeCheck },
   { title: "Free & fast shipping", detail: "Carefully packed to your door", icon: Truck },
@@ -127,6 +69,9 @@ export default function HomePage() {
   const { isSaved, toggle } = useWishlist();
   const productRailRef = useRef<HTMLDivElement | null>(null);
   const [banners, setBanners] = useState<PublicBanner[]>([]);
+  const [bannerLoading, setBannerLoading] = useState(true);
+  const [bannerError, setBannerError] = useState(false);
+  const [bannerRetry, setBannerRetry] = useState(0);
   const [testimonials, setTestimonials] = useState<PublicTestimonial[]>([]);
   const [slideIndex, setSlideIndex] = useState(0);
   const [activeFaq, setActiveFaq] = useState(-1);
@@ -175,6 +120,8 @@ export default function HomePage() {
 
   useEffect(() => {
     let active = true;
+    setBannerLoading(true);
+    setBannerError(false);
 
     void getHomepageContent()
       .then((content) => {
@@ -183,7 +130,15 @@ export default function HomePage() {
         setSlideIndex(0);
         setTestimonials(content.testimonials);
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (active) {
+          setBanners([]);
+          setBannerError(true);
+        }
+      })
+      .finally(() => {
+        if (active) setBannerLoading(false);
+      });
 
     void listStorefrontCategories()
       .then((items) => {
@@ -200,7 +155,7 @@ export default function HomePage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [bannerRetry]);
 
   useEffect(() => {
     document.documentElement.classList.add("pj-motion-ready");
@@ -245,20 +200,18 @@ export default function HomePage() {
     };
   }, []);
 
-  const isAdminCarousel = banners.length > 0;
-  const slides: HeroSlide[] = isAdminCarousel
-    ? banners.map((banner) => ({
-        id: banner.id,
-        desktop_image_url: banner.desktop_image_url,
-        mobile_image_url: banner.mobile_image_url,
-        eyebrow: "PANDURANG JEWELLERS",
-        headline: banner.headline || "Pandurang Jewellers",
-        subtitle: banner.subtitle || "Discover jewellery made for your most precious moments.",
-        cta_label: banner.cta_label || "SHOP NOW",
-        cta_url: banner.cta_url?.startsWith("/") ? banner.cta_url : "/collections",
-      }))
-    : fallbackSlides;
-  const activeSlide = slides[slideIndex % slides.length];
+  const slides: HeroSlide[] = banners.map((banner) => ({
+    id: banner.id,
+    desktop_image_url: banner.desktop_image_url,
+    mobile_image_url: banner.mobile_image_url,
+    eyebrow: banner.eyebrow ?? "",
+    headline: banner.headline ?? "",
+    tagline: banner.tagline ?? undefined,
+    subtitle: banner.subtitle ?? "",
+    cta_label: banner.cta_label ?? "",
+    cta_url: banner.cta_url?.startsWith("/") ? banner.cta_url : "",
+  }));
+  const activeSlide = slides.length ? slides[slideIndex % slides.length] : null;
   const visibleTestimonials = (testimonials.length > 0 ? testimonials : demoTestimonials).slice(0, 3);
   const featuredTestimonial = visibleTestimonials[0];
   const supportingTestimonials = visibleTestimonials.slice(1);
@@ -283,95 +236,219 @@ export default function HomePage() {
     <main className="overflow-hidden bg-[#fbf8f3]">
       <section
         aria-label="Pandurang Jewellers featured collections"
-        className="relative isolate flex min-h-[calc(100svh-96px)] items-center overflow-hidden bg-[#251915] sm:min-h-[calc(100svh-106px)] lg:min-h-[calc(100svh-110px)]"
+        className="relative isolate flex min-h-[min(690px,calc(100svh-96px))] items-center overflow-hidden bg-[#2a0f12] sm:min-h-[min(740px,calc(100svh-106px))] lg:min-h-[min(790px,calc(100svh-110px))]"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
       >
-        <picture className="absolute inset-0 -z-20 h-full w-full">
-          {activeSlide.mobile_image_url && (
-            <source media="(max-width: 767px)" srcSet={activeSlide.mobile_image_url} />
-          )}
-          <img
-            key={activeSlide.id}
-            alt="Pandurang Jewellers gold jewellery campaign"
-            className="animate-pj-hero-image h-full w-full object-cover object-[63%_center]"
-            fetchPriority={slideIndex === 0 ? "high" : "auto"}
-            src={activeSlide.desktop_image_url}
-          />
-        </picture>
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(251,247,239,.97)_0%,rgba(251,247,239,.9)_34%,rgba(251,247,239,.58)_53%,rgba(251,247,239,.12)_70%,transparent_82%)]" />
+        <style>{`
+          @keyframes pj-hero-fade {
+            0% { opacity: 0; transform: translateY(26px); }
+            100% { opacity: 1; transform: translateY(0); }
+          }
+          .pj-hero-fade { animation: pj-hero-fade 1s cubic-bezier(0.22, 1, 0.36, 1) both; }
+          @keyframes pj-kenburns {
+            0% { transform: scale(1.04); }
+            100% { transform: scale(1.16); }
+          }
+          .pj-kenburns { animation: pj-kenburns 9s ease-out forwards; }
+          @keyframes pj-progress {
+            0% { transform: scaleX(0); }
+            100% { transform: scaleX(1); }
+          }
+        `}</style>
 
-        <div className="pj-container w-full py-14 text-[#332520] sm:py-16 lg:py-20">
-          <div aria-live="polite" className="animate-pj-hero-copy max-w-[600px]" key={activeSlide.id}>
-            <p className="mb-4 text-[9px] font-medium uppercase tracking-[0.32em] text-[#8f6d3f] sm:text-[10px]">
-              {activeSlide.eyebrow}
-            </p>
-            <h1 className="pj-display max-w-[560px] whitespace-pre-line text-4xl font-normal leading-[1.08] sm:text-5xl lg:text-[64px]">
-              {activeSlide.headline}
-            </h1>
-            {activeSlide.tagline && (
-              <p className="mt-1 font-serif text-3xl italic leading-tight text-[#9a6c2b] sm:text-4xl lg:text-5xl">
-                {activeSlide.tagline}
-              </p>
-            )}
-            <p className="mt-5 max-w-[430px] text-xs leading-6 text-[#55483f] sm:text-sm sm:leading-7">
-              {activeSlide.subtitle}
-            </p>
-            <div className="mt-7 flex flex-wrap items-center gap-3 sm:mt-9">
-              <Link
-                className="group inline-flex items-center gap-3 bg-[#4a1c20] px-5 py-3.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#6a2b30] sm:px-6"
-                style={{ color: "#ffffff" }}
-                to={activeSlide.cta_url}
-              >
-                {activeSlide.cta_label}
-                <ArrowRight className="transition-transform group-hover:translate-x-1" size={15} />
-              </Link>
-              <Link
-                className="inline-flex items-center gap-2 border border-[#9a7652]/60 px-5 py-3.5 text-[9px] font-medium uppercase tracking-[0.16em] text-[#4a1c20] transition-colors hover:border-[#8f6d3f] hover:bg-white/45 sm:px-6"
-                to="/collections"
-              >
-                VIEW COLLECTIONS
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        {slides.length > 1 && (
+        {activeSlide ? (
           <>
-            <button
-              aria-label="Previous hero slide"
-              className="absolute left-3 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full border border-[#6e503b]/30 bg-[#fffaf3]/65 text-[#4a1c20] shadow-sm backdrop-blur-sm transition hover:border-[#4a1c20] hover:bg-[#fffaf3] sm:left-6 sm:h-11 sm:w-11"
-              onClick={showPreviousSlide}
-              type="button"
-            >
-              <ChevronLeft size={20} strokeWidth={1.4} />
-            </button>
-            <button
-              aria-label="Next hero slide"
-              className="absolute right-3 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full border border-[#6e503b]/30 bg-[#fffaf3]/65 text-[#4a1c20] shadow-sm backdrop-blur-sm transition hover:border-[#4a1c20] hover:bg-[#fffaf3] sm:right-6 sm:h-11 sm:w-11"
-              onClick={showNextSlide}
-              type="button"
-            >
-              <ChevronRight size={20} strokeWidth={1.4} />
-            </button>
-            <div aria-label="Choose hero slide" className="absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-2">
-              {slides.map((slide, index) => (
-                <button
-                  aria-label={`Show slide ${index + 1}`}
-                  aria-pressed={slideIndex === index}
-                  className={`h-1.5 rounded-full transition-all ${slideIndex === index ? "w-7 bg-[#6c2c2e]" : "w-1.5 bg-[#4a1c20]/40 hover:bg-[#4a1c20]/70"}`}
+            {/* Stacked background slides with crossfade + ken burns */}
+            {slides.map((slide, index) => {
+              const isActive = index === slideIndex % slides.length;
+              return (
+                <picture
                   key={slide.id}
-                  onClick={() => setSlideIndex(index)}
+                  aria-hidden={!isActive}
+                  className={`absolute inset-0 -z-20 h-full w-full transition-opacity duration-[1300ms] ease-in-out ${
+                    isActive ? "opacity-100" : "opacity-0"
+                  }`}
+                >
+                  {slide.mobile_image_url && (
+                    <source media="(max-width: 767px)" srcSet={slide.mobile_image_url} />
+                  )}
+                  <img
+                    alt={isActive ? slide.headline || "Pandurang Jewellers collection" : ""}
+                    className={`h-full w-full object-cover object-[63%_center] ${isActive ? "pj-kenburns" : ""}`}
+                    fetchPriority={index === 0 ? "high" : "auto"}
+                    src={slide.desktop_image_url}
+                  />
+                </picture>
+              );
+            })}
+
+            {/* Cinematic overlays */}
+            <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(24,8,10,.94)_0%,rgba(34,12,15,.86)_26%,rgba(46,20,22,.58)_50%,rgba(35,12,14,.22)_78%,rgba(22,8,10,.4)_100%)]" />
+            <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_50%_at_30%_50%,rgba(198,161,91,0.1)_0%,transparent_62%)]" />
+
+            {/* Decorative gold frame accent */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-4 top-4 z-10 h-14 w-14 border-l border-t border-[#c6a15b]/50 sm:left-8 sm:top-8 sm:h-20 sm:w-20"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-4 left-4 z-10 h-14 w-14 border-b border-l border-[#c6a15b]/50 sm:bottom-8 sm:left-8 sm:h-20 sm:w-20"
+            />
+
+            {/* Slide content */}
+            <div className="pj-container relative z-10 w-full py-16 sm:py-20 lg:py-24">
+              <div aria-live="polite" className="pj-hero-fade max-w-[660px] text-[#fbf4ea]" key={activeSlide.id}>
+                {activeSlide.eyebrow && (
+                  <p className="mb-5 flex items-center gap-3 text-[9px] font-semibold uppercase tracking-[0.4em] text-[#d9b775] sm:text-[10px] sm:tracking-[0.45em]">
+                    <span aria-hidden="true" className="h-px w-10 bg-[#d9b775]/70" />
+                    {activeSlide.eyebrow}
+                  </p>
+                )}
+                {activeSlide.headline && (
+                  <h1 className="pj-display max-w-[640px] whitespace-pre-line text-[2.6rem] font-normal leading-[1.04] text-white drop-shadow-[0_2px_22px_rgba(0,0,0,0.45)] sm:text-6xl lg:text-[78px]">
+                    {activeSlide.headline}
+                  </h1>
+                )}
+                {activeSlide.tagline && (
+                  <p className="mt-2 font-serif text-3xl italic leading-[1.1] text-[#e7c98c] drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)] sm:text-4xl lg:text-[52px]">
+                    {activeSlide.tagline}
+                  </p>
+                )}
+                {activeSlide.subtitle && (
+                  <p className="mt-6 max-w-[480px] text-sm leading-7 text-white/85 sm:text-[15px] sm:leading-8">
+                    {activeSlide.subtitle}
+                  </p>
+                )}
+                {activeSlide.cta_label && activeSlide.cta_url && (
+                  <div className="mt-9 flex flex-wrap items-center gap-4 sm:mt-11">
+                    <Link
+                      className="group relative inline-flex items-center gap-3 overflow-hidden bg-[#c6a15b] px-8 py-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#2a0f12] shadow-[0_12px_34px_rgba(198,161,91,0.42)] transition-all duration-500 hover:-translate-y-0.5 hover:bg-[#d9b775] hover:shadow-[0_16px_44px_rgba(198,161,91,0.6)] sm:px-9 sm:py-[18px] sm:text-[11px]"
+                      to={activeSlide.cta_url}
+                    >
+                      <span className="relative z-10">{activeSlide.cta_label}</span>
+                      <ArrowRight
+                        className="relative z-10 transition-transform duration-300 group-hover:translate-x-1.5"
+                        size={16}
+                      />
+                    </Link>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Navigation + indicators */}
+            {slides.length > 1 && (
+              <>
+                <button
+                  aria-label="Previous hero slide"
+                  className="absolute left-3 top-1/2 z-20 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/30 bg-white/10 text-white backdrop-blur-md transition-all duration-300 hover:scale-110 hover:border-[#d9b775] hover:bg-[#d9b775] hover:text-[#2a0f12] sm:left-6 sm:h-[52px] sm:w-[52px]"
+                  onClick={showPreviousSlide}
                   type="button"
-                />
-              ))}
+                >
+                  <ChevronLeft size={20} strokeWidth={1.4} />
+                </button>
+                <button
+                  aria-label="Next hero slide"
+                  className="absolute right-3 top-1/2 z-20 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/30 bg-white/10 text-white backdrop-blur-md transition-all duration-300 hover:scale-110 hover:border-[#d9b775] hover:bg-[#d9b775] hover:text-[#2a0f12] sm:right-6 sm:h-[52px] sm:w-[52px]"
+                  onClick={showNextSlide}
+                  type="button"
+                >
+                  <ChevronRight size={20} strokeWidth={1.4} />
+                </button>
+
+                <div className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 items-center gap-4 sm:bottom-8 sm:gap-5">
+                  <span className="text-[10px] font-semibold tracking-[0.15em] text-[#d9b775] sm:text-[11px]">
+                    {String((slideIndex % slides.length) + 1).padStart(2, "0")}
+                  </span>
+                  <div className="flex items-center gap-2 sm:gap-2.5">
+                    {slides.map((slide, index) => {
+                      const isActive = index === slideIndex % slides.length;
+                      return (
+                        <button
+                          key={slide.id}
+                          aria-label={`Show slide ${index + 1}`}
+                          aria-pressed={isActive}
+                          className="group relative flex h-5 items-center"
+                          onClick={() => setSlideIndex(index)}
+                          type="button"
+                        >
+                          <span
+                            className={`relative block overflow-hidden rounded-full bg-white/25 transition-all duration-500 ${
+                              isActive ? "w-12 sm:w-14" : "w-5 group-hover:w-7 sm:w-6"
+                            }`}
+                            style={{ height: "2px" }}
+                          >
+                            {isActive && (
+                              <span
+                                key={`progress-${slideIndex}`}
+                                className="absolute inset-0 origin-left rounded-full bg-[#d9b775]"
+                                style={{
+                                  animation: "pj-progress 5500ms linear forwards",
+                                  animationPlayState: paused ? "paused" : "running",
+                                }}
+                              />
+                            )}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <span className="text-[10px] font-medium tracking-[0.15em] text-white/50 sm:text-[11px]">
+                    {String(slides.length).padStart(2, "0")}
+                  </span>
+                </div>
+              </>
+            )}
+
+            {/* Scroll cue */}
+            <div className="absolute bottom-6 right-6 z-10 hidden flex-col items-center gap-2 text-[8px] uppercase tracking-[0.3em] text-white/55 lg:right-10 md:flex">
+              <span aria-hidden="true" className="h-10 w-px bg-gradient-to-b from-transparent via-white/40 to-transparent" />
+              <span>SCROLL</span>
             </div>
           </>
+        ) : (
+          <div
+            aria-live="polite"
+            className="pj-container flex min-h-[min(690px,calc(100svh-96px))] w-full items-center justify-center py-16 text-center text-[#fff8ee]"
+          >
+            <div className="pj-hero-fade max-w-lg">
+              <div className="mx-auto mb-6 grid h-16 w-16 place-items-center rounded-full border border-[#c6a15b]/55 text-[#d5b46b]">
+                <Star size={24} strokeWidth={1.1} />
+              </div>
+              <p className="text-[9px] font-semibold uppercase tracking-[0.4em] text-[#d5b46b]">PANDURANG JEWELLERS</p>
+              <h1 className="pj-display mt-4 text-3xl font-normal sm:text-4xl">
+                {bannerLoading
+                  ? "A new story is on its way"
+                  : bannerError
+                    ? "Our collection is taking a moment"
+                    : "A new story is coming soon"}
+              </h1>
+              <p className="mx-auto mt-4 max-w-md text-sm leading-6 text-white/75">
+                {bannerLoading
+                  ? "We’re bringing the latest collection to you."
+                  : bannerError
+                    ? "Please try again shortly."
+                    : "Our latest jewellery edit will appear here soon."}
+              </p>
+              {bannerError && (
+                <button
+                  className="mt-6 border border-[#d5b46b]/70 px-5 py-3 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#fff8ee] transition hover:bg-white/10"
+                  onClick={() => setBannerRetry((value) => value + 1)}
+                  type="button"
+                >
+                  TRY AGAIN
+                </button>
+              )}
+              {bannerLoading && (
+                <div className="mx-auto mt-7 h-px w-32 overflow-hidden bg-white/20">
+                  <div className="h-full w-1/2 animate-pulse bg-[#d5b46b]" />
+                </div>
+              )}
+            </div>
+          </div>
         )}
-
-        <div className="absolute bottom-5 right-6 hidden text-[8px] uppercase tracking-[0.2em] text-[#55483f]/75 md:block lg:right-10">
-          CRAFTED WITH CARE · PANDURANG
-        </div>
       </section>
 
       <section aria-label="Shopping benefits" className="pj-reveal pj-reveal--up bg-[#fbf8f3] px-4 py-3 sm:py-4">

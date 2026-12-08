@@ -12,12 +12,13 @@ async function request<T>(resource: CmsResource, method = "GET", body?: unknown,
     const response = await fetch(url, {
       method,
       headers: { Authorization: "Bearer " + token, ...(body ? { "Content-Type": "application/json" } : {}) },
+      credentials: "same-origin",
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
-    const result = await response.json() as { data?: T; error?: string };
+    const result = await response.json().catch(() => ({})) as { data?: T; error?: string };
     return response.ok
       ? { data: result.data ?? null, error: null }
-      : { data: null, error: result.error ?? "CMS request failed." };
+      : { data: null, error: result.error ?? `CMS request failed (${response.status}).` };
   } catch {
     return { data: null as T | null, error: "Could not reach the local Node API. Check the Vite terminal and .env.local settings." };
   }
